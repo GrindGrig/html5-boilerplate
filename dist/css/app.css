@@ -1535,6 +1535,236 @@ input[type="range"]:disabled {
   padding-bottom: 0;
 }
 
+/* Deploy nature
+   ========================================================================== */
+
+.nature-bar {
+  --tier: var(--bone-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 16px;
+  border: 2px solid var(--brass-lo);
+  border-radius: var(--radius);
+  background:
+    var(--rivet) top 5px left 5px / 12px 12px no-repeat,
+    var(--rivet) top 5px right 5px / 12px 12px no-repeat,
+    var(--rivet) bottom 5px left 5px / 12px 12px no-repeat,
+    var(--rivet) bottom 5px right 5px / 12px 12px no-repeat,
+    var(--ripstop),
+    var(--chassis);
+  box-shadow: 0 0 0 1px #000a0b, 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.nature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* A glowing lamp-button: brass bezel, lit glass face, slow breathing glow. */
+.glow-btn {
+  --glow: 169, 201, 138;
+  position: relative;
+  height: 46px;
+  padding: 0 22px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.55), rgba(var(--glow), 0.95) 45%, rgba(var(--glow), 0.55) 100%) padding-box,
+    var(--brass-face) border-box;
+  color: #0f1d0a;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0 14px 2px rgba(var(--glow), 0.55), 0 0 36px 6px rgba(var(--glow), 0.25), 0 3px 0 #000a0b;
+  animation: glow-breathe 2.6s ease-in-out infinite;
+  transition: transform 0.06s, filter 0.15s;
+}
+
+.glow-evolve {
+  --glow: 230, 165, 74;
+  color: #2a1704;
+}
+
+.glow-label {
+  position: relative;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+@media (hover: hover) {
+  .glow-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+
+.glow-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.glow-btn:focus-visible {
+  outline: 1.5px solid var(--resin);
+  outline-offset: 3px;
+}
+
+.glow-btn:disabled {
+  cursor: not-allowed;
+  animation: none;
+  filter: saturate(0.2) brightness(0.6);
+  box-shadow: 0 3px 0 #000a0b;
+}
+
+.is-igniting .glow-deploy:disabled {
+  filter: none;
+  animation: glow-ignite 0.18s linear infinite;
+}
+
+@keyframes glow-breathe {
+  50% {
+    box-shadow: 0 0 22px 5px rgba(var(--glow), 0.75), 0 0 56px 12px rgba(var(--glow), 0.35), 0 3px 0 #000a0b;
+  }
+}
+
+@keyframes glow-ignite {
+  50% {
+    box-shadow: 0 0 30px 10px rgba(var(--glow), 0.95), 0 0 80px 24px rgba(var(--glow), 0.5), 0 3px 0 #000a0b;
+  }
+}
+
+.specimen {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
+  background: var(--water);
+  box-shadow: var(--shadow-well);
+  color: var(--bone-muted);
+  font-size: 0.86rem;
+}
+
+.specimen strong {
+  color: var(--tier);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.specimen span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.specimen[data-tier="common"],
+.jar-lamp[data-tier="common"] {
+  --tier: var(--bone);
+}
+
+.specimen[data-tier="uncommon"],
+.jar-lamp[data-tier="uncommon"] {
+  --tier: var(--lichen);
+}
+
+.specimen[data-tier="rare"],
+.jar-lamp[data-tier="rare"] {
+  --tier: var(--resin);
+}
+
+.specimen[data-tier="legendary"],
+.jar-lamp[data-tier="legendary"] {
+  --tier: #ffd76a;
+}
+
+.specimen[data-tier="legendary"] strong {
+  text-shadow: 0 0 10px rgba(255, 215, 106, 0.6);
+}
+
+.jar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bone-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.jar-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.jar-lamp i {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #7a5822;
+  border-radius: 50%;
+  background: var(--tier);
+  box-shadow: 0 0 6px var(--tier);
+}
+
+.jar-lamp b {
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ignition: the gear races, lamps ripple, and a legendary pull flashes gold. */
+.is-igniting .brand-mark {
+  animation-duration: 0.35s;
+}
+
+.step.is-wave,
+.inst.is-wave {
+  border-color: var(--bone);
+  box-shadow: 0 0 14px 3px rgba(169, 201, 138, 0.8);
+}
+
+.inst.is-wave {
+  background: var(--bark);
+}
+
+.is-legendary .nature-bar {
+  animation: legendary-flash 0.8s ease-in-out 4;
+}
+
+@keyframes legendary-flash {
+  50% {
+    border-color: #ffd76a;
+    box-shadow: 0 0 0 1px #000a0b, 0 0 40px 10px rgba(255, 215, 106, 0.55);
+  }
+}
+
+@media (max-width: 640px) {
+  .nature-buttons,
+  .glow-btn {
+    flex: 1 1 auto;
+  }
+
+  .glow-btn {
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-btn,
+  .is-igniting .glow-deploy:disabled,
+  .is-legendary .nature-bar {
+    animation: none;
+  }
+}
+
 /* Small screens
    ========================================================================== */
 

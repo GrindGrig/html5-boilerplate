@@ -72,6 +72,26 @@
       <button type="button" class="view-tab view-tab-drums" role="tab" id="tab-drums" data-view="drums" aria-controls="view-drums" aria-selected="false" tabindex="-1">Drum machine<i class="tab-playing" aria-hidden="true"></i></button>
     </div>
 
+    <!-- Deploy nature: one press grows a whole song and beat -->
+    <section class="nature-bar" aria-label="Deploy nature">
+      <div class="nature-buttons">
+        <button type="button" class="glow-btn glow-deploy" id="n-deploy" title="Roll a biome and a specimen, build a song and a beat for it, and drop them after a riser">
+          <span class="glow-label">DEPLOY NATURE</span>
+        </button>
+        <button type="button" class="glow-btn glow-evolve" id="n-evolve" title="Mutate the specimen that is playing: new melodic turns, a reworked beat, sometimes a key change" disabled>
+          <span class="glow-label">EVOLVE</span>
+        </button>
+      </div>
+      <p class="specimen" id="n-specimen" aria-live="polite"></p>
+      <div class="jar" aria-label="Specimens found">
+        <span class="jar-title">Jar</span>
+        <span class="jar-lamp" data-tier="common" title="Common"><i></i><b id="n-jar-common">0</b></span>
+        <span class="jar-lamp" data-tier="uncommon" title="Uncommon"><i></i><b id="n-jar-uncommon">0</b></span>
+        <span class="jar-lamp" data-tier="rare" title="Rare"><i></i><b id="n-jar-rare">0</b></span>
+        <span class="jar-lamp" data-tier="legendary" title="Legendary"><i></i><b id="n-jar-legendary">0</b></span>
+      </div>
+    </section>
+
     <!-- Melody generator -->
     <section class="panel panel-melody" id="view-melody" role="tabpanel" aria-labelledby="tab-melody">
       <div class="panel-head">
