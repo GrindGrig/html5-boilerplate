@@ -1551,6 +1551,9 @@
       comp.attack.value = 0.005;
       comp.release.value = 0.15;
       comp.connect(ctx.destination);
+      audio.meter = ctx.createAnalyser();
+      audio.meter.fftSize = 1024;
+      comp.connect(audio.meter);
 
       audio.master = ctx.createGain();
       audio.master.gain.value = Number($('master-volume').value);
@@ -2999,16 +3002,18 @@
     const L = rollLayout();
     const y = (p) => CHORD_LANE + (L.maxP - p) * L.rowH;
 
-    g.fillStyle = '#0d0f15';
+    g.fillStyle = '#351d1d';
     g.fillRect(0, 0, roll.w, roll.h);
     for (let p = L.minP; p <= L.maxP; p++) {
       if (BLACK.has(mod(p, 12))) {
-        g.fillStyle = '#12151d';
+        g.fillStyle = '#2c1717';
         g.fillRect(0, y(p), roll.w, L.rowH);
       }
       if (mod(p, 12) === 0) {
-        g.fillStyle = '#4a5068';
-        g.font = '10px system-ui, sans-serif';
+        g.fillStyle = '#4a2a27';
+        g.fillRect(0, y(p) + L.rowH - 1, roll.w, 1);
+        g.fillStyle = '#bcae9b';
+        g.font = '9px "Martian Mono", ui-monospace, monospace';
         g.fillText(`C${Math.floor(p / 12) - 1}`, 4, y(p) + L.rowH - 2);
       }
     }
@@ -3018,7 +3023,7 @@
     for (let b = 0; b < m.bars; b++) {
       starts.forEach((s, i) => {
         const x = Math.round((b * m.barTicks + s) * L.xPerTick) + 0.5;
-        g.strokeStyle = i === 0 ? '#3a4158' : '#1d2130';
+        g.strokeStyle = i === 0 ? '#7a4a44' : '#43251f';
         g.beginPath();
         g.moveTo(x, i === 0 ? 0 : CHORD_LANE);
         g.lineTo(x, roll.h);
@@ -3027,14 +3032,16 @@
     }
 
     // Chord lane
-    g.fillStyle = '#141824';
+    g.fillStyle = '#0d3a40';
     g.fillRect(0, 0, roll.w, CHORD_LANE);
-    g.font = '600 11px system-ui, sans-serif';
+    g.fillStyle = '#a87a2f';
+    g.fillRect(0, CHORD_LANE - 2, roll.w, 2);
+    g.font = '600 11px "Bricolage Grotesque", sans-serif';
     m.chords.forEach((c) => {
       const x = chordTick(m, c) * L.xPerTick;
       const w = chordLen(m, c) * L.xPerTick;
       if (w > 28) {
-        g.fillStyle = '#ffb547';
+        g.fillStyle = '#efe6d8';
         g.fillText(c.name, x + 5, 15, w - 8);
       }
     });
@@ -3053,13 +3060,13 @@
         const w = Math.max(2, n.dur * L.xPerTick - 1.5);
         const top = y(n.midi) + 1;
         const h = Math.max(2, L.rowH - 2);
-        g.fillStyle = `rgba(${rgb}, ${(0.55 + n.vel * 0.45) * fade})`;
+        g.fillStyle = `rgba(${rgb}, ${(0.6 + n.vel * 0.4) * fade})`;
         g.beginPath();
         if (g.roundRect) g.roundRect(x, top, w, h, Math.min(3, h / 2));
         else g.rect(x, top, w, h);
         g.fill();
         if (editing && active) {
-          g.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          g.strokeStyle = 'rgba(239, 230, 216, 0.85)';
           g.lineWidth = 1;
           g.stroke();
         }
@@ -3073,10 +3080,10 @@
     if (!g) return;
     g.clearRect(0, 0, roll.w, roll.h);
     if (!melody) {
-      g.fillStyle = '#0d0f15';
+      g.fillStyle = '#351d1d';
       g.fillRect(0, 0, roll.w, roll.h);
-      g.fillStyle = '#5b627a';
-      g.font = '14px system-ui, sans-serif';
+      g.fillStyle = '#bcae9b';
+      g.font = '14px "Bricolage Grotesque", sans-serif';
       g.textAlign = 'center';
       g.fillText('Your melody will appear here', roll.w / 2, roll.h / 2);
       g.textAlign = 'left';
@@ -3089,9 +3096,9 @@
     g.restore();
     if (fraction !== null) {
       const x = fraction * roll.w;
-      g.fillStyle = 'rgba(255, 255, 255, 0.06)';
+      g.fillStyle = 'rgba(169, 201, 138, 0.06)';
       g.fillRect(0, CHORD_LANE, x, roll.h - CHORD_LANE);
-      g.fillStyle = '#ffffff';
+      g.fillStyle = '#a9c98a';
       g.fillRect(Math.round(x), 0, 2, roll.h);
       followPlayhead(x);
     }
@@ -3605,7 +3612,9 @@
     }
   }
 
-  const PART_COLORS = ['157, 140, 255', '62, 207, 178', '90, 169, 255', '255, 138, 170', '240, 200, 90', '150, 215, 110', '210, 160, 255', '110, 200, 230', '255, 170, 110'];
+  // Colours that read on the cold-water piano roll: lichen first, then resin,
+  // bone and the warm metals.
+  const PART_COLORS = ['169, 201, 138', '230, 165, 74', '239, 230, 216', '240, 161, 112', '143, 192, 168', '212, 169, 79', '255, 122, 82', '200, 220, 150', '188, 174, 155'];
   const partColor = (i) => PART_COLORS[i % PART_COLORS.length];
 
   // The legend doubles as the part picker for editing and variations.
@@ -4099,6 +4108,10 @@
     if (dp.shown >= 0 && stepEls[dp.shown]) stepEls[dp.shown].forEach((el) => el.classList.remove('is-playing'));
     if (step >= 0 && stepEls[step]) stepEls[step].forEach((el) => el.classList.add('is-playing'));
     dp.shown = step;
+    if (IN_PLUGIN && step >= 0 && stepEls[step]) {
+      const hit = stepEls[step].reduce((v, el) => Math.max(v, Number(el.dataset.v) || 0), 0);
+      if (hit) kickMeter(hit === 2 ? 0.85 : 0.6);
+    }
   }
 
   function updateFeelInfo() {
@@ -4155,6 +4168,430 @@
     renderGrid();
   }
 
+  // ---------------------------------------------------------------------
+  // | Deploy nature: one press rolls a biome and a specimen rarity,     |
+  // | builds a song and a beat for it and starts both after a riser.    |
+  // | Evolve mutates the specimen that is playing.                      |
+  // ---------------------------------------------------------------------
+
+  const BIOMES = {
+    rainforest: {
+      name: 'Rainforest', genres: ['latin', 'reggae', 'ambient'], moods: ['happy', 'dreamy', 'energetic'],
+      drums: ['bossa', 'afrobeat', 'reggaeton'], kit: 'acoustic', bpm: [92, 118], layer: 'rain',
+      creatures: ['tree frog', 'macaw', 'jaguar', 'orchid mantis'],
+    },
+    tundra: {
+      name: 'Tundra', genres: ['ambient', 'classical'], moods: ['calm', 'sad', 'mysterious'],
+      drums: ['lofi', 'jazz', 'boombap'], kit: 'lofi', bpm: [68, 92], layer: 'wind',
+      creatures: ['snow owl', 'arctic fox', 'musk ox', 'ice moth'],
+    },
+    volcano: {
+      name: 'Volcano', genres: ['rock', 'prog', 'edm', 'trap'], moods: ['epic', 'tense', 'dark'],
+      drums: ['dnb', 'dubstep', 'techno', 'trap'], kit: 'k909', bpm: [128, 168], layer: 'rumble',
+      creatures: ['salamander', 'ember beetle', 'basalt wyrm', 'fire ant queen'],
+    },
+    deepsea: {
+      name: 'Deep sea', genres: ['ambient', 'lofi', 'hiphop'], moods: ['dreamy', 'mysterious', 'dark'],
+      drums: ['lofi', 'boombap', 'dubstep'], kit: 'lofi', bpm: [70, 92], layer: 'bubbles',
+      creatures: ['anglerfish', 'nautilus', 'siphonophore', 'vampire squid'],
+    },
+    storm: {
+      name: 'Storm', genres: ['edm', 'rock', 'trap'], moods: ['epic', 'tense', 'energetic'],
+      drums: ['techno', 'house', 'dnb'], kit: 'k808', bpm: [120, 150], layer: 'thunder',
+      creatures: ['storm petrel', 'thunderbird', 'lightning hawk', 'squall eel'],
+    },
+    meadow: {
+      name: 'Meadow', genres: ['pop', 'funk', 'reggae'], moods: ['happy', 'romantic', 'calm'],
+      drums: ['disco', 'funk', 'house', 'pop'], kit: 'acoustic', bpm: [100, 124], layer: 'cicadas',
+      creatures: ['cicada', 'bumblebee', 'hare', 'swallowtail'],
+    },
+  };
+
+  const RARITIES = [
+    { id: 'common', name: 'Common', weight: 60, prefix: ['Plain', 'Field', 'Little', 'Grey'] },
+    { id: 'uncommon', name: 'Uncommon', weight: 25, prefix: ['Mossback', 'Striped', 'Dappled', 'Wandering'] },
+    { id: 'rare', name: 'Rare', weight: 13, prefix: ['Ghost', 'Crowned', 'Iridescent', 'Twin-tailed'] },
+    { id: 'legendary', name: 'Legendary', weight: 2, prefix: ['Ancient', 'Golden', 'Sovereign', 'Eternal'] },
+  ];
+
+  const JAR_KEY = 'sonata-specimens';
+  const nature = { specimen: null, igniting: false, layer: null, jar: { common: 0, uncommon: 0, rare: 0, legendary: 0 } };
+
+  function loadJar() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(JAR_KEY) || 'null');
+      if (saved) RARITIES.forEach((r) => {
+        nature.jar[r.id] = Number(saved[r.id]) || 0;
+      });
+    } catch {
+      // Storage blocked: the jar starts empty for this visit.
+    }
+  }
+
+  function saveJar() {
+    try {
+      localStorage.setItem(JAR_KEY, JSON.stringify(nature.jar));
+    } catch {
+      // Storage blocked: keep counting for this visit only.
+    }
+  }
+
+  function rollRarity() {
+    return weighted(RARITIES.map((r) => [r, r.weight]));
+  }
+
+  function titleCase(s) {
+    return s.replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  }
+
+  function renderSpecimen() {
+    const s = nature.specimen;
+    const card = $('n-specimen');
+    if (!s) {
+      card.textContent = 'Nothing deployed yet. Press Deploy nature to grow a song.';
+      card.dataset.tier = '';
+    } else {
+      card.dataset.tier = s.rarity.id;
+      card.innerHTML = '';
+      const name = document.createElement('strong');
+      name.textContent = s.name;
+      const meta = document.createElement('span');
+      meta.textContent = `${s.rarity.name} · ${s.biome.name}${s.gen > 1 ? ` · generation ${s.gen}` : ''}${s.twist ? ` · ${s.twist}` : ''}`;
+      card.append(name, meta);
+    }
+    $('n-evolve').disabled = !melody;
+    RARITIES.forEach((r) => {
+      $(`n-jar-${r.id}`).textContent = nature.jar[r.id];
+    });
+  }
+
+  // Lights a wave across whatever grid is on screen.
+  function lampWave(stagger) {
+    const drumsShown = !$('view-drums').hidden;
+    const cols = drumsShown ? stepEls : Array.from(document.querySelectorAll('#m-instrument .inst')).map((el) => [el]);
+    cols.forEach((els, i) => {
+      setTimeout(() => {
+        els.forEach((el) => el.classList.add('is-wave'));
+        setTimeout(() => els.forEach((el) => el.classList.remove('is-wave')), 260);
+      }, i * stagger);
+    });
+  }
+
+  // A noise riser and a reverse cymbal that end exactly on `at`, then a
+  // sub drop on the downbeat.
+  function playIgnition(now, at) {
+    const ctx = audio.ctx;
+    const len = at - now;
+    const riser = ctx.createBufferSource();
+    riser.buffer = audio.noise;
+    riser.loop = true;
+    const bp = ctx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.Q.value = 6;
+    bp.frequency.setValueAtTime(300, now);
+    bp.frequency.exponentialRampToValueAtTime(9000, at);
+    const rg = ctx.createGain();
+    rg.gain.setValueAtTime(0.0001, now);
+    rg.gain.exponentialRampToValueAtTime(0.5, at - 0.02);
+    rg.gain.linearRampToValueAtTime(0, at);
+    riser.connect(bp).connect(rg).connect(audio.master);
+    riser.start(now);
+    riser.stop(at + 0.05);
+
+    const tone = ctx.createOscillator();
+    tone.type = 'sawtooth';
+    tone.frequency.setValueAtTime(110, now);
+    tone.frequency.exponentialRampToValueAtTime(880, at);
+    const tg = ctx.createGain();
+    tg.gain.setValueAtTime(0.0001, now);
+    tg.gain.exponentialRampToValueAtTime(0.08, at - 0.02);
+    tg.gain.linearRampToValueAtTime(0, at);
+    tone.connect(lowpass(4000, 1, tg));
+    tg.connect(audio.master);
+    tone.start(now);
+    tone.stop(at + 0.05);
+
+    // Reverse cymbal: bright noise swelling into the downbeat.
+    const cym = ctx.createBufferSource();
+    cym.buffer = audio.noise;
+    cym.loop = true;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 6000;
+    const cg = ctx.createGain();
+    cg.gain.setValueAtTime(0.0001, at - Math.min(1, len));
+    cg.gain.exponentialRampToValueAtTime(0.35, at - 0.01);
+    cg.gain.linearRampToValueAtTime(0, at + 0.01);
+    cym.connect(hp).connect(cg).connect(audio.master);
+    cym.start(now);
+    cym.stop(at + 0.05);
+
+    // Sub drop on the downbeat.
+    const sub = ctx.createOscillator();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(70, at);
+    sub.frequency.exponentialRampToValueAtTime(28, at + 1.4);
+    const sg = ctx.createGain();
+    sg.gain.setValueAtTime(0.0001, at);
+    sg.gain.exponentialRampToValueAtTime(0.7, at + 0.02);
+    sg.gain.exponentialRampToValueAtTime(0.0001, at + 1.5);
+    sub.connect(sg).connect(audio.master);
+    sub.start(at);
+    sub.stop(at + 1.6);
+  }
+
+  // The biome's ambience, under the music while anything plays.
+  function stopNatureLayer() {
+    const l = nature.layer;
+    if (!l) return;
+    nature.layer = null;
+    clearInterval(l.timer);
+    const t = audio.ctx.currentTime;
+    l.out.gain.cancelScheduledValues(t);
+    l.out.gain.setValueAtTime(l.out.gain.value, t);
+    l.out.gain.linearRampToValueAtTime(0, t + 0.8);
+    setTimeout(() => l.nodes.forEach((n) => {
+      try {
+        n.stop();
+      } catch {
+        // Already stopped.
+      }
+    }), 1000);
+  }
+
+  function startNatureLayer(kind, at) {
+    stopNatureLayer();
+    if (IN_PLUGIN || !audio.ctx) return;
+    const ctx = audio.ctx;
+    const out = ctx.createGain();
+    out.gain.setValueAtTime(0, at);
+    out.gain.linearRampToValueAtTime(1, at + 2);
+    out.connect(audio.master);
+    const l = { out, nodes: [], timer: 0 };
+    const noise = (filterType, freq, q, level) => {
+      const src = ctx.createBufferSource();
+      src.buffer = audio.noise;
+      src.loop = true;
+      const f = filter(filterType, freq, q, out);
+      const g = ctx.createGain();
+      g.gain.value = level;
+      src.connect(g).connect(f);
+      src.start(at);
+      l.nodes.push(src);
+      return { src, f, g };
+    };
+    const lfo = (rate, depth, param) => {
+      const o = ctx.createOscillator();
+      o.frequency.value = rate;
+      const d = ctx.createGain();
+      d.gain.value = depth;
+      o.connect(d).connect(param);
+      o.start(at);
+      l.nodes.push(o);
+    };
+    const every = (ms, fn) => {
+      l.timer = setInterval(() => {
+        if (nature.layer === l) fn(ctx.currentTime + 0.05);
+      }, ms);
+    };
+    if (kind === 'rain' || kind === 'thunder') {
+      noise('bandpass', 2500, 0.6, 0.09);
+      noise('highpass', 7000, 0.7, 0.03);
+    }
+    if (kind === 'wind') {
+      const w = noise('lowpass', 600, 4, 0.16);
+      lfo(0.13, 400, w.f.frequency);
+      lfo(0.07, 0.08, w.g.gain);
+    }
+    if (kind === 'rumble') {
+      const r = noise('lowpass', 120, 1, 0.35);
+      lfo(0.21, 0.15, r.g.gain);
+      every(2600, (t) => {
+        if (chance(0.5)) DRUM_SYNTHS.ltom(t, 0.35, KITS.k808, out);
+      });
+    }
+    if (kind === 'bubbles') {
+      noise('lowpass', 300, 1, 0.08);
+      every(180, (t) => {
+        if (!chance(0.35)) return;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        const f = 400 + Math.random() * 900;
+        o.frequency.setValueAtTime(f, t);
+        o.frequency.exponentialRampToValueAtTime(f * 2.4, t + 0.06);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.05, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+        o.connect(g).connect(out);
+        o.start(t);
+        o.stop(t + 0.1);
+      });
+    }
+    if (kind === 'thunder') {
+      every(4000, (t) => {
+        if (!chance(0.4)) return;
+        const src = ctx.createBufferSource();
+        src.buffer = audio.noise;
+        src.loop = true;
+        const f = filter('lowpass', 220, 0.7, out);
+        const g = decayGain(t, 0.6, 2.4, f);
+        src.connect(g);
+        src.start(t);
+        src.stop(t + 3);
+      });
+    }
+    if (kind === 'cicadas') {
+      const o = ctx.createOscillator();
+      o.type = 'square';
+      o.frequency.value = 4300;
+      const buzz = ctx.createGain();
+      buzz.gain.value = 0;
+      const level = ctx.createGain();
+      level.gain.value = 0.012;
+      o.connect(buzz).connect(filter('bandpass', 4300, 3, level));
+      level.connect(out);
+      lfo(42, 1, buzz.gain);
+      lfo(0.18, 0.01, level.gain);
+      o.start(at);
+      l.nodes.push(o);
+    }
+    nature.layer = l;
+  }
+
+  function setSelect(id, value) {
+    const el = $(id);
+    if ([...el.options].some((o) => o.value === String(value))) el.value = String(value);
+  }
+
+  function deployNature() {
+    if (nature.igniting) return;
+    initAudio();
+    stopMelody();
+    stopDrums();
+    const biomeKey = pick(Object.keys(BIOMES));
+    const biome = BIOMES[biomeKey];
+    const rarity = rollRarity();
+    const legendary = rarity.id === 'legendary';
+    const rare = rarity.id === 'rare' || legendary;
+
+    // Build the song from the biome; the rarity adds the twist.
+    clearReference();
+    resetMelodyControls();
+    const mode = rare ? 'ensemble' : 'melody';
+    document.querySelectorAll('input[name="m-mode"]').forEach((r) => {
+      r.checked = r.value === mode;
+    });
+    setMode(mode);
+    setSelect('m-genre', pick(biome.genres));
+    setSelect('m-mood', pick(biome.moods));
+    $('m-bpm').value = randInt(biome.bpm[0], biome.bpm[1]);
+    $('m-length').value = 'medium';
+    let twist = '';
+    if (rare) {
+      setSelect('m-key-mode', pick(['phrygian', 'lydian', 'dorian', 'harmonicMinor']));
+      twist = 'exotic scale';
+    }
+    if (legendary) {
+      const meter = pick([[7, 8], [5, 4], [7, 4]]);
+      $('m-ts-num').value = meter[0];
+      $('m-ts-den').value = meter[1];
+      twist = `${meter[0]}/${meter[1]} time, exotic scale`;
+    }
+    updateRandomBadges();
+    generate();
+
+    loadPreset(pick(biome.drums));
+    drum.kit = biome.kit;
+    if (audio.drumFilter) audio.drumFilter.frequency.value = KITS[drum.kit].filter;
+    setDrumBpm(melody.bpm);
+    setDrumMeter(melody.num, melody.den);
+    if (rarity.id !== 'common') addVariation();
+    renderGrid();
+    syncDrumControls();
+
+    nature.specimen = {
+      biome, rarity, twist, gen: 1,
+      name: `${pick(rarity.prefix)} ${titleCase(pick(biome.creatures))}`,
+    };
+    nature.jar[rarity.id] += 1;
+    saveJar();
+    renderSpecimen();
+
+    // Ignition: spin up, lamps ripple, riser, then the drop on beat one.
+    const btn = $('n-deploy');
+    document.body.classList.add('is-igniting');
+    document.body.dataset.tier = rarity.id;
+    nature.igniting = true;
+    btn.disabled = true;
+    const lead = IN_PLUGIN ? 0.2 : 1.6;
+    const now = audio.ctx ? audio.ctx.currentTime : 0;
+    const at = now + lead;
+    if (!IN_PLUGIN) playIgnition(now + 0.02, at);
+    lampWave(lead * 1000 / Math.max(8, stepEls.length || 16) * 0.9);
+    const slam = setInterval(() => kickMeter(1), 90);
+    setTimeout(() => {
+      clearInterval(slam);
+      document.body.classList.remove('is-igniting');
+      if (legendary) {
+        document.body.classList.add('is-legendary');
+        setTimeout(() => document.body.classList.remove('is-legendary'), 3200);
+      }
+      nature.igniting = false;
+      btn.disabled = false;
+    }, lead * 1000);
+    startMelody(at);
+    startDrums(at);
+    startNatureLayer(biome.layer, at);
+  }
+
+  const EVOLVE_MOVES = ['mutate', 'embellish', 'rhythm', 'pitches', 'invert', 'simplify'];
+
+  function evolveNature() {
+    if (!melody) return;
+    initAudio();
+    const s = nature.specimen;
+    // One or two melodic mutations on the lead, a reworked beat, and now
+    // and then a key change.
+    roll.editId = melody.parts[0].id;
+    const moves = [pick(EVOLVE_MOVES)];
+    if (chance(0.5)) moves.push(pick(EVOLVE_MOVES));
+    moves.forEach((m) => applyVariation(m));
+    addVariation();
+    if (chance(0.2)) transposeSong(pick([-5, -2, 2, 5, 7]));
+    if (s) {
+      s.gen += 1;
+      // A small chance to climb a tier, so long lines of evolution pay off.
+      const idx = RARITIES.indexOf(s.rarity);
+      if (idx < RARITIES.length - 1 && chance(0.12)) {
+        s.rarity = RARITIES[idx + 1];
+        s.name = `${pick(s.rarity.prefix)} ${s.name.split(' ').slice(1).join(' ')}`;
+        nature.jar[s.rarity.id] += 1;
+        saveJar();
+        document.body.dataset.tier = s.rarity.id;
+        if (s.rarity.id === 'legendary') {
+          document.body.classList.add('is-legendary');
+          setTimeout(() => document.body.classList.remove('is-legendary'), 3200);
+        }
+      }
+    }
+    renderSpecimen();
+    lampWave(25);
+    kickMeter(0.9);
+    if (!mp.playing && !dp.playing) {
+      const at = audio.ctx ? audio.ctx.currentTime + 0.1 : 0;
+      startMelody(at);
+      startDrums(at);
+      if (s) startNatureLayer(s.biome.layer, at);
+    }
+  }
+
+  function initNature() {
+    loadJar();
+    renderSpecimen();
+    $('n-deploy').addEventListener('click', deployNature);
+    $('n-evolve').addEventListener('click', evolveNature);
+  }
+
   // | Views: the generator and the drum machine share the page as tabs.
 
   const VIEW_KEY = 'mds-view';
@@ -4208,8 +4645,42 @@
     const all = mp.playing && dp.playing;
     $('play-all').textContent = all ? 'Restart all' : 'Play all';
     const active = mp.playing || dp.playing;
+    document.body.classList.toggle('is-playing', active);
+    if (!active && typeof stopNatureLayer === 'function') stopNatureLayer();
+    if (active) runMeter();
     setMediaSession(active);
     setWakeLock(active);
+  }
+
+  // The VU meter in the header follows the output level. In the plugin the
+  // sound is made by the host, so the needle swings on drum hits instead.
+  const vu = { level: 0, kick: 0, frame: 0, buf: null };
+
+  function kickMeter(amount) {
+    vu.kick = Math.max(vu.kick, amount);
+    runMeter();
+  }
+
+  function runMeter() {
+    if (vu.frame || !$('vu')) return;
+    const tick = () => {
+      let target = vu.kick;
+      vu.kick *= 0.9;
+      if (audio.meter) {
+        if (!vu.buf) vu.buf = new Float32Array(audio.meter.fftSize);
+        audio.meter.getFloatTimeDomainData(vu.buf);
+        let sum = 0;
+        for (let i = 0; i < vu.buf.length; i++) sum += vu.buf[i] * vu.buf[i];
+        const db = 20 * Math.log10(Math.sqrt(sum / vu.buf.length) + 1e-6);
+        target = Math.max(target, Math.min(1, Math.max(0, (db + 36) / 36)));
+      }
+      // A real needle rises quickly and falls back slowly.
+      vu.level += (target - vu.level) * (target > vu.level ? 0.35 : 0.08);
+      $('vu').style.setProperty('--vu', vu.level.toFixed(3));
+      const busy = mp.playing || dp.playing || vu.level > 0.002;
+      vu.frame = busy ? requestAnimationFrame(tick) : 0;
+    };
+    vu.frame = requestAnimationFrame(tick);
   }
 
   // Keeps a phone screen awake while music is playing.
@@ -4488,6 +4959,14 @@
 
     roll.canvas = $('m-roll');
     roll.ctx = roll.canvas.getContext('2d');
+    // The roll is drawn on a canvas, which does not redraw itself when the
+    // web fonts arrive.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        roll.cache = null;
+        if (!mp.playing) drawRoll(null);
+      });
+    }
     initRollEditing();
     initViews();
     ['touchstart', 'wheel', 'pointerdown'].forEach((type) => {
@@ -4658,6 +5137,7 @@
       drawRoll(null);
     });
 
+    initNature();
     if (IN_PLUGIN) initPlugin();
   }
 

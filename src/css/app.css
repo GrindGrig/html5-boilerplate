@@ -1,22 +1,75 @@
 /* ==========================================================================
    Sonata
+   Steampunk hardware in the Cicada Works language: riveted brass frames
+   and ripstop weave over a warm bark chassis; everything that shows sound
+   sits in a cold-water well. Lichen is live signal, resin is the human
+   hand (focus, accents), brass is the metal that holds it together.
    ========================================================================== */
 
 :root {
   color-scheme: dark;
-  --bg: #101218;
-  --panel: #171a22;
-  --panel-2: #1e2230;
-  --line: #2a3042;
-  --text: #e7e9f0;
-  --muted: #9097ab;
-  --melody: #9d8cff;
-  --melody-soft: rgba(157, 140, 255, 0.18);
-  --drums: #ffb547;
-  --drums-soft: rgba(255, 181, 71, 0.18);
-  --danger: #ff6b7a;
-  --radius: 10px;
-  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  /* Cicada Works grounds, with the ratio flipped: cold teal is the
+     chassis and warm bark red is the well that holds the signal. */
+  --soil: #04181b;
+  --chassis: #00272c;
+  --bark: #0d3a40;
+  --water: #351d1d;
+  --water-2: #4a2a27;
+  --line-faint: #1d4a4f;
+  --line-control: #a87b6e;
+  --bone: #efe6d8;
+  --bone-muted: #bcae9b;
+  --lichen: #a9c98a;
+  --resin: #e6a54a;
+  --on-resin: #1d1210;
+  --ember: #ff7a52;
+  --shadow-well: inset 0 1px 3px #0a0303;
+  --shadow-raised: inset 0 1px 0 #2a5a60, 0 1px 2px #000a0b;
+
+  /* Older names, kept so the rest of the sheet reads the same */
+  --bg: var(--soil);
+  --leather: var(--chassis);
+  --leather-2: var(--bark);
+  --panel: var(--chassis);
+  --panel-2: var(--bark);
+  --line: var(--line-faint);
+  --text: var(--bone);
+  --muted: var(--bone-muted);
+  --glass: var(--water);
+  --lamp: var(--lichen);
+  --danger: var(--ember);
+
+  /* Steampunk metal */
+  --brass: #d4a94f;
+  --brass-hi: #f6dc95;
+  --brass-lo: #7a5822;
+  --copper: #c8703c;
+  --copper-hi: #f0a170;
+  --verdigris: #8fc0a8;
+  --verdigris-soft: rgba(143, 192, 168, 0.14);
+  --melody: var(--lichen);
+  --melody-soft: rgba(169, 201, 138, 0.14);
+  --drums: var(--resin);
+  --drums-soft: rgba(230, 165, 74, 0.16);
+
+  --radius: 4px;
+  --font: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "Martian Mono", ui-monospace, Menlo, Consolas, monospace;
+
+  /* Ripstop weave: a fine thread grid with thicker reinforcement threads. */
+  --ripstop:
+    repeating-linear-gradient(0deg, rgba(239, 230, 216, 0.035) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.16) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(0deg, rgba(168, 123, 110, 0.09) 0 2px, transparent 2px 18px),
+    repeating-linear-gradient(90deg, rgba(168, 123, 110, 0.09) 0 2px, transparent 2px 18px);
+
+  /* Polished brass, lit from above. */
+  --brass-face: linear-gradient(180deg, #f8e2a2 0%, #d7ad55 38%, #a87a2f 70%, #d2a552 100%);
+  --copper-face: linear-gradient(180deg, #f6b98e 0%, #d27a44 40%, #94471f 75%, #c96f3c 100%);
+
+  /* A rivet: brass dome with a highlight and a shadow. */
+  --rivet: radial-gradient(circle at 35% 30%, #fff2c4 0 1px, #e2b960 2px, #8a6224 4px, rgba(0, 0, 0, 0.55) 5px, transparent 6px);
 }
 
 *,
@@ -32,11 +85,12 @@ html {
 body {
   margin: 0;
   min-height: 100vh;
-  background: var(--bg);
+  background: var(--ripstop), var(--soil);
   color: var(--text);
   font-family: var(--font);
   font-size: 14px;
-  line-height: 1.4;
+  line-height: 1.43;
+  font-variation-settings: "opsz" 14;
 }
 
 h1,
@@ -47,14 +101,18 @@ h2 {
 }
 
 h1 {
-  font-size: 1.15rem;
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  font-weight: 650;
+  font-variation-settings: "opsz" 48;
 }
 
 h2 {
   font-size: 1.1rem;
 }
 
-/* Header
+/* Header: a stitched leather strip with a brass nameplate
    ========================================================================== */
 
 .app-header {
@@ -63,34 +121,89 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 8px 20px;
-  padding: 8px 20px;
-  border-bottom: 1px solid var(--line);
-  background: #0c0e13;
+  padding: 10px 20px 12px;
+  background:
+    repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.1) 0 2px, transparent 2px 5px),
+    var(--chassis);
+  border-bottom: 3px solid var(--brass-lo);
+  box-shadow: 0 1px 0 var(--brass-hi) inset, 0 -1px 0 #f6dc9533 inset, 0 6px 16px rgba(0, 0, 0, 0.55);
   position: sticky;
   top: 0;
   z-index: 5;
+}
+
+/* Saddle stitching along the bottom edge */
+.app-header::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 5px;
+  border-bottom: 2px dashed rgba(168, 123, 110, 0.55);
+  pointer-events: none;
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 12px;
+  position: relative;
+  padding: 5px 20px 5px 10px;
+  border-radius: 2px;
+  background: var(--brass-face);
+  color: #2b1a07;
+  box-shadow:
+    0 0 0 1px #4a3210,
+    0 1px 0 1px rgba(255, 240, 200, 0.4) inset,
+    0 3px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Screws holding the nameplate */
+.brand::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background:
+    linear-gradient(45deg, transparent 42%, rgba(40, 24, 6, 0.85) 42% 58%, transparent 58%),
+    radial-gradient(circle at 35% 30%, #fff1c0, #a77a30 70%, #5a3c12);
+  right: 5px;
+  box-shadow: 0 0 0 1px rgba(60, 38, 10, 0.6);
+}
+
+.brand h1 {
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.7), 0 -1px 0 rgba(70, 40, 5, 0.5);
 }
 
 .brand-mark {
-  width: 24px;
-  height: 24px;
-  fill: var(--melody);
+  width: 30px;
+  height: 30px;
+  flex: 0 0 auto;
+  fill: #3b2508;
+  animation: gear-turn 24s linear infinite;
 }
 
-.brand-mark rect:nth-child(even) {
-  fill: var(--drums);
+.brand-mark .gear-hub {
+  fill: var(--brass-hi);
+}
+
+body.is-playing .brand-mark {
+  animation-duration: 4s;
+}
+
+@keyframes gear-turn {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .tagline {
   margin: 0;
-  color: var(--muted);
-  font-size: 0.85rem;
+  color: #4a300c;
+  font-size: 0.78rem;
 }
 
 .transport {
@@ -98,6 +211,97 @@ h2 {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+}
+
+/* VU meter: cream face, red zone, needle driven by the output level */
+.vu {
+  --vu: 0;
+  position: relative;
+  width: 92px;
+  height: 46px;
+  flex: 0 0 auto;
+  border-radius: 2px;
+  background: var(--brass-face);
+  padding: 3px;
+  box-shadow: 0 0 0 1px #3a2608, 0 3px 6px rgba(0, 0, 0, 0.6);
+}
+
+.vu-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--water);
+  box-shadow: var(--shadow-well), inset 0 2px 6px rgba(0, 0, 0, 0.6);
+}
+
+.vu-face svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vu-scale {
+  fill: none;
+  stroke: var(--bone-muted);
+  stroke-width: 1;
+}
+
+.vu-red {
+  fill: none;
+  stroke: var(--ember);
+  stroke-width: 2.5;
+}
+
+.vu-ticks {
+  stroke: var(--bone-muted);
+  stroke-width: 0.8;
+}
+
+.vu-text {
+  fill: var(--bone-muted);
+  font: 400 5.5px var(--font-mono);
+}
+
+.vu-needle {
+  position: absolute;
+  left: 50%;
+  bottom: -14px;
+  width: 1.5px;
+  height: 46px;
+  margin-left: -0.75px;
+  background: var(--lichen);
+  transform-origin: 50% 100%;
+  transform: rotate(calc(-48deg + var(--vu) * 96deg));
+  box-shadow: 1px 0 1px rgba(0, 0, 0, 0.25);
+}
+
+.vu-needle::after {
+  content: "";
+  position: absolute;
+  left: -0.5px;
+  top: 0;
+  width: 2.5px;
+  height: 9px;
+  background: var(--bone);
+}
+
+/* Lamp that lights while anything plays */
+.vu-lamp {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #8a4a3a, #3a1610);
+}
+
+body.is-playing .vu-lamp {
+  background: radial-gradient(circle at 35% 35%, #fff0c0, #ff6a2a 60%, #a3240f);
+  box-shadow: 0 0 6px 2px rgba(255, 110, 40, 0.7);
 }
 
 /* Layout
@@ -108,25 +312,49 @@ h2 {
   gap: 14px;
   max-width: 1280px;
   margin: 0 auto;
-  padding: 14px 20px 8px;
+  padding: 16px 20px 8px;
 }
 
+/* A panel: ebonised faceplate on ripstop, brass-framed, riveted at the
+   corners, with a stitched inner seam. */
 .panel {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 16px;
+  position: relative;
+  background:
+    var(--rivet) top 6px left 6px / 14px 14px no-repeat,
+    var(--rivet) top 6px right 6px / 14px 14px no-repeat,
+    var(--rivet) bottom 6px left 6px / 14px 14px no-repeat,
+    var(--rivet) bottom 6px right 6px / 14px 14px no-repeat,
+    var(--ripstop),
+    var(--chassis);
+  border: 2px solid var(--brass-lo);
+  border-radius: var(--radius);
+  padding: 18px 22px;
   min-width: 0;
+  box-shadow:
+    0 0 0 1px #000a0b,
+    0 1px 0 rgba(246, 220, 149, 0.35) inset,
+    0 0 30px rgba(0, 0, 0, 0.45) inset,
+    0 10px 24px rgba(0, 0, 0, 0.5);
 }
 
-/* Switching between the generator and the drum machine */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 5px 20px;
+  border-top: 1.5px dashed rgba(168, 123, 110, 0.4);
+  border-bottom: 1.5px dashed rgba(168, 123, 110, 0.4);
+  pointer-events: none;
+}
+
+/* Switching between the generator and the drum machine: two brass plates */
 .view-tabs {
   display: flex;
-  gap: 4px;
-  padding: 4px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--panel);
+  gap: 6px;
+  padding: 5px;
+  border: 2px solid var(--brass-lo);
+  border-radius: var(--radius);
+  background: var(--ripstop), var(--soil);
+  box-shadow: 0 0 0 1px #000a0b, 0 4px 14px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.6) inset;
 }
 
 .view-tab {
@@ -135,47 +363,54 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  height: 36px;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
+  height: 38px;
+  border: 1px solid var(--line-faint);
+  border-radius: 2px;
+  background: var(--bark);
   color: var(--muted);
   font: inherit;
-  font-size: 0.92rem;
-  font-weight: 650;
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
 }
 
 .view-tab[aria-selected="true"] {
-  background: var(--melody);
-  color: #13101f;
+  background: var(--brass-face);
+  border-color: #4a3210;
+  color: #2b1a07;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+  box-shadow: 0 1px 0 rgba(255, 245, 210, 0.6) inset, 0 0 12px rgba(255, 190, 90, 0.25);
 }
 
 .view-tab-drums[aria-selected="true"] {
-  background: var(--drums);
-  color: #1f1404;
+  background: var(--copper-face);
+  color: #2a1006;
+  text-shadow: 0 1px 0 rgba(255, 220, 190, 0.5);
 }
 
 .view-tab:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .view-tab[aria-selected="false"]:hover {
-    background: var(--panel-2);
+    background: #134a51;
     color: var(--text);
   }
 }
 
-/* Shows on a tab whose part is playing while you look at the other one. */
+/* A small lamp on a tab whose part is playing while you look at the other one. */
 .tab-playing {
   display: none;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: currentColor;
+  background: radial-gradient(circle at 35% 35%, #fff0c0, #ff7a2a 60%, #a3300f);
+  box-shadow: 0 0 6px 2px rgba(255, 130, 40, 0.65);
   animation: tab-pulse 1s ease-in-out infinite;
 }
 
@@ -185,12 +420,13 @@ h2 {
 
 @keyframes tab-pulse {
   50% {
-    opacity: 0.3;
+    opacity: 0.35;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tab-playing {
+  .tab-playing,
+  .brand-mark {
     animation: none;
   }
 }
@@ -199,27 +435,29 @@ h2 {
   display: none;
 }
 
-/* Uploaded MIDI reference */
+/* Uploaded MIDI reference: a stitched leather patch */
 .ref-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
-  margin: 0 0 10px;
-  padding: 6px 8px;
-  border: 1px dashed var(--line);
+  margin: 0 0 12px;
+  padding: 7px 10px;
+  border: 1.5px dashed rgba(168, 123, 110, 0.55);
   border-radius: var(--radius);
+  background: repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 5px), rgba(74, 42, 39, 0.6);
+  box-shadow: 0 0 0 3px rgba(74, 42, 39, 0.6);
 }
 
 .ref-bar.is-loaded {
   border-style: solid;
-  border-color: rgba(157, 140, 255, 0.45);
-  background: var(--melody-soft);
+  border-color: rgba(169, 201, 138, 0.55);
+  background-color: rgba(169, 201, 138, 0.1);
 }
 
 .ref-bar.is-dragging {
   border-color: var(--melody);
-  background: var(--melody-soft);
+  background-color: var(--melody-soft);
 }
 
 .file-btn {
@@ -229,7 +467,7 @@ h2 {
 }
 
 .file-btn:focus-within {
-  outline: 2px solid var(--melody);
+  outline: 1.5px solid var(--resin);
   outline-offset: 2px;
 }
 
@@ -242,6 +480,7 @@ h2 {
 
 .ref-bar.is-loaded .ref-info {
   color: var(--text);
+  font-style: normal;
 }
 
 .ref-info.is-error {
@@ -270,19 +509,18 @@ h2 {
 .field.is-from-file > .label::after {
   content: "From file";
   padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--panel-2);
-  color: var(--text);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  border-radius: 3px;
+  background: var(--brass-face);
+  color: #2b1a07;
+  font-size: 0.6rem;
 }
 
 .panel-melody {
-  border-top: 3px solid var(--melody);
+  border-top: 4px solid var(--melody);
 }
 
 .panel-drums {
-  border-top: 3px solid var(--drums);
+  border-top: 4px solid var(--drums);
 }
 
 .panel-head {
@@ -290,7 +528,7 @@ h2 {
   flex-wrap: wrap;
   align-items: baseline;
   gap: 2px 12px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
 .hint {
@@ -299,12 +537,19 @@ h2 {
   font-size: 0.88rem;
 }
 
+.hint strong,
+.hint em {
+  color: var(--brass-hi);
+}
+
 .app-footer {
   max-width: 1280px;
   margin: 0 auto;
-  padding: 8px 24px 28px;
+  padding: 10px 24px 28px;
   color: var(--muted);
-  font-size: 0.82rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  text-align: center;
 }
 
 /* Form controls
@@ -313,31 +558,31 @@ h2 {
 .controls {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 8px 12px;
+  gap: 10px 14px;
   margin: 0;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
   margin: 0;
   padding: 0;
   border: 0;
 }
 
+/* Labels read like engraving on brass. */
 .field > label,
 .field > .label,
 .field legend {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  color: var(--bone-muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
   padding: 0;
 }
 
@@ -345,45 +590,72 @@ h2 {
   margin-bottom: 4px;
 }
 
+/* "Random" hangs off a label like a patinated tag. */
 .field.is-random > label::after,
 .field.is-random > .label::after,
 .field.is-random > legend::after {
   content: "Random";
   padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--melody-soft);
-  color: var(--melody);
-  font-size: 0.66rem;
-  letter-spacing: 0.06em;
+  border: 1px solid rgba(143, 192, 168, 0.45);
+  border-radius: 2px;
+  background: var(--verdigris-soft);
+  color: var(--verdigris);
+  font-family: var(--font);
+  font-size: 0.6rem;
+  font-weight: 600;
+  text-shadow: none;
 }
 
 .field output {
-  color: var(--text);
+  color: var(--lamp);
+  font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
+/* Inputs are recessed display windows with an amber read-out. */
 input[type="number"],
 select {
   width: 100%;
   min-width: 0;
   height: 32px;
   padding: 0 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel-2);
-  color: var(--text);
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
+  background: var(--water);
+  color: var(--bone);
   font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85) inset, 0 1px 0 rgba(168, 123, 110, 0.25);
+}
+
+select {
+  appearance: none;
+  font-family: var(--font);
   font-size: 0.88rem;
+  padding-right: 24px;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23d4a94f'/%3E%3C/svg%3E") right 8px center / 9px 6px no-repeat,
+    var(--water);
+  cursor: pointer;
+}
+
+select option {
+  background: var(--chassis);
+  color: var(--bone);
+  text-shadow: none;
 }
 
 input[type="number"]::placeholder {
-  color: var(--muted);
+  color: var(--bone-muted);
+  opacity: 0.7;
+  text-shadow: none;
 }
 
 input[type="number"]:focus,
 select:focus {
-  outline: 2px solid var(--melody);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 .panel-drums input[type="number"]:focus,
@@ -391,14 +663,71 @@ select:focus {
   outline-color: var(--drums);
 }
 
+/* Faders: a slotted groove with a knurled brass cap */
 input[type="range"] {
+  --cap: var(--brass-face);
+  appearance: none;
   width: 100%;
   min-width: 80px;
+  height: 24px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
   accent-color: var(--melody);
 }
 
 .panel-drums input[type="range"] {
+  --cap: var(--copper-face);
   accent-color: var(--drums);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--water);
+  box-shadow: 0 1px 0 rgba(168, 123, 110, 0.25), 0 1px 2px rgba(0, 0, 0, 0.9) inset;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--water);
+  box-shadow: 0 1px 0 rgba(168, 123, 110, 0.25), 0 1px 2px rgba(0, 0, 0, 0.9) inset;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 22px;
+  margin-top: -8px;
+  border: 1px solid #3a2608;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 35, 5, 0.35) 0 1px, transparent 1px 3px),
+    var(--cap);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 245, 210, 0.5) inset;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  border: 1px solid #3a2608;
+  border-radius: 3px;
+  background:
+    repeating-linear-gradient(90deg, rgba(60, 35, 5, 0.35) 0 1px, transparent 1px 3px),
+    var(--cap);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.7), 0 1px 0 rgba(255, 245, 210, 0.5) inset;
+}
+
+input[type="range"]:focus-visible {
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+input[type="range"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 .inline-pair {
@@ -422,52 +751,70 @@ input[type="range"] {
 
 .inline-pair .slash {
   flex: 0 0 auto;
-  color: var(--muted);
+  color: var(--bone-muted);
+  font-family: var(--font-display);
 }
 
 .slider-field {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  color: var(--muted);
-  font-size: 0.82rem;
+  color: var(--bone-muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.app-header .slider-field {
+  color: var(--bone);
+  text-shadow: 0 1px 0 #000;
 }
 
 .slider-field input {
   width: 96px;
 }
 
-/* Buttons & toggles
+/* Buttons & toggles: bakelite caps in brass bezels
    ========================================================================== */
 
 .btn {
   height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--panel-2);
+  padding: 0 13px;
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
+  background: var(--bark);
   color: var(--text);
   font: inherit;
   font-size: 0.86rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow:
+    0 1px 0 rgba(42, 90, 96, 0.9) inset,
+    0 2px 0 #000a0b,
+    0 3px 6px rgba(0, 0, 0, 0.5);
+  transition: transform 0.05s, box-shadow 0.05s;
 }
 
 .btn-xs {
   height: 26px;
   padding: 0 9px;
-  border-radius: 6px;
-  font-size: 0.78rem;
+  border-radius: 2px;
+  font-size: 0.7rem;
 }
 
 .btn:hover:not(:disabled) {
-  border-color: #3b4360;
-  background: #252a3a;
+  border-color: var(--brass);
+  background: #134a51;
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 0 0 #000a0b, 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .btn:focus-visible {
-  outline: 2px solid var(--melody);
+  outline: 1.5px solid var(--resin);
   outline-offset: 2px;
 }
 
@@ -477,33 +824,51 @@ input[type="range"] {
 }
 
 .btn-primary {
-  border-color: transparent;
-  background: var(--melody);
-  color: #13101f;
+  border-color: #4a3210;
+  background: var(--brass-face);
+  color: #2b1a07;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
+  box-shadow:
+    0 1px 0 rgba(255, 250, 225, 0.7) inset,
+    0 2px 0 #3a2608,
+    0 3px 8px rgba(0, 0, 0, 0.55);
 }
 
 .btn-primary:hover:not(:disabled) {
-  border-color: transparent;
-  background: #b2a5ff;
+  border-color: #4a3210;
+  background: linear-gradient(180deg, #fff0c0 0%, #e6bd66 38%, #b88a3a 70%, #e0b460 100%);
 }
 
-.btn-drums {
-  background: var(--drums);
-  color: #1f1404;
+.btn-drums,
+.btn-drums:hover:not(:disabled) {
+  background: var(--copper-face);
+  color: #2a1006;
+  text-shadow: 0 1px 0 rgba(255, 220, 190, 0.5);
 }
 
 .btn-drums:hover:not(:disabled) {
-  background: #ffc670;
+  filter: brightness(1.1);
 }
 
 .btn-ghost {
   background: transparent;
+  border-style: dashed;
+  border-color: rgba(212, 169, 79, 0.45);
+  color: var(--brass-hi);
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  background: rgba(212, 169, 79, 0.1);
+  border-style: solid;
 }
 
 .btn.is-active {
-  background: var(--danger);
-  border-color: transparent;
-  color: #1f0a0d;
+  background: linear-gradient(180deg, #ff8a6a, var(--danger) 45%, #8a2214);
+  border-color: #3a0c06;
+  color: #1f0603;
+  text-shadow: 0 1px 0 rgba(255, 200, 180, 0.45);
+  box-shadow: 0 0 12px rgba(226, 85, 63, 0.55), 0 1px 0 rgba(255, 220, 200, 0.5) inset;
 }
 
 .actions {
@@ -511,60 +876,71 @@ input[type="range"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 8px 10px;
-  margin-top: 12px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.6);
+  box-shadow: 0 1px 0 rgba(168, 123, 110, 0.18) inset;
 }
 
 .actions .spacer {
   flex: 1 1 auto;
 }
 
+/* Toggle switches: a brass ball in a lit slot */
 .switch {
   display: inline-flex;
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  font-size: 0.9rem;
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
   user-select: none;
 }
 
 .switch input {
   appearance: none;
   position: relative;
-  width: 34px;
+  width: 38px;
   height: 20px;
   margin: 0;
+  border: 1px solid var(--line-control);
   border-radius: 999px;
-  background: var(--line);
+  background: var(--water);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9) inset;
   cursor: pointer;
-  transition: background 0.15s;
+  transition: background 0.15s, box-shadow 0.15s;
 }
 
 .switch input::after {
   content: "";
   position: absolute;
-  top: 3px;
-  left: 3px;
+  top: 2px;
+  left: 2px;
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--text);
+  background: radial-gradient(circle at 35% 30%, #fff4cc, #d9ad55 45%, #6e4c18);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
   transition: transform 0.15s;
 }
 
 .switch input:checked {
-  background: var(--melody);
+  background: radial-gradient(ellipse at 30% 50%, #ffcf7a, #c27a22 70%);
+  box-shadow: 0 0 8px rgba(255, 170, 60, 0.55), 0 1px 3px rgba(80, 30, 0, 0.8) inset;
 }
 
 .panel-drums .switch input:checked {
-  background: var(--drums);
+  background: radial-gradient(ellipse at 30% 50%, #ffb07a, #c24f1c 70%);
+  box-shadow: 0 0 8px rgba(238, 132, 67, 0.6), 0 1px 3px rgba(80, 20, 0, 0.8) inset;
 }
 
 .switch input:checked::after {
-  transform: translateX(14px);
+  transform: translateX(18px);
 }
 
 .switch input:focus-visible {
-  outline: 2px solid var(--text);
+  outline: 1.5px solid var(--resin);
   outline-offset: 2px;
 }
 
@@ -580,12 +956,15 @@ input[type="range"] {
   grid-column: span 2;
 }
 
+/* Segmented selectors: a bank of push buttons; the chosen one stays lit. */
 .segmented {
   display: flex;
   height: 32px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
   overflow: hidden;
+  background: #000a0b;
+  box-shadow: 0 2px 0 #000a0b, 0 3px 6px rgba(0, 0, 0, 0.45);
 }
 
 .segmented label {
@@ -605,32 +984,43 @@ input[type="range"] {
   align-items: center;
   justify-content: center;
   padding: 0 8px;
-  background: var(--panel-2);
-  font-size: 0.86rem;
+  background: var(--bark);
+  color: var(--muted);
+  font-size: 0.84rem;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset;
 }
 
 .segmented label + label span {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid #000a0b;
+}
+
+@media (hover: hover) {
+  .segmented input:not(:checked) + span:hover {
+    color: var(--text);
+  }
 }
 
 .segmented input:checked + span {
-  background: var(--drums);
-  color: #1f1404;
+  background: var(--copper-face);
+  color: #2a1006;
+  text-shadow: 0 1px 0 rgba(255, 220, 190, 0.5);
+  box-shadow: 0 2px 4px rgba(60, 20, 0, 0.6) inset;
 }
 
 .segmented input:focus-visible + span {
-  outline: 2px solid var(--text);
-  outline-offset: -3px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 .save-status {
   margin: 8px 0 0;
   min-height: 1.2em;
-  color: var(--drums);
-  font-size: 0.85rem;
+  color: var(--lamp);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
 }
 
 .save-status:empty {
@@ -662,12 +1052,15 @@ input[type="range"] {
 
 .host-status {
   padding: 4px 10px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--muted);
-  font-size: 0.8rem;
+  border: 1px solid var(--line-control);
+  border-radius: 4px;
+  background: var(--glass);
+  color: var(--lamp);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) inset;
 }
 
 .in-plugin .app-footer {
@@ -678,15 +1071,16 @@ input[type="range"] {
    ========================================================================== */
 
 .mode-field {
-  margin: 0 0 10px;
+  margin: 0 0 12px;
   padding: 0;
   border: 0;
   min-width: 0;
 }
 
 .segmented-modes input:checked + span {
-  background: var(--melody);
-  color: #13101f;
+  background: var(--brass-face);
+  color: #2b1a07;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
 }
 
 .piano-roll.is-tall {
@@ -709,33 +1103,36 @@ input[type="range"] {
   gap: 6px;
   height: 26px;
   padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: transparent;
+  border: 1px solid var(--line-control);
+  border-radius: 4px;
+  background: var(--bark);
   color: var(--muted);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   cursor: pointer;
 }
 
 .legend-item[aria-pressed="true"] {
   border-color: var(--melody);
-  background: var(--melody-soft);
+  background: var(--bark);
   color: var(--text);
+  box-shadow: 0 0 8px rgba(169, 201, 138, 0.22);
 }
 
 .legend-item:focus-visible {
-  outline: 2px solid var(--melody);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 .legend-item i {
-  width: 9px;
-  height: 9px;
-  border-radius: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 1px solid #e8dab4;
+  box-shadow: 0 0 0 1px #000;
 }
 
-/* Instrument picker
+/* Instrument picker: a row of patch-bay plates
    ========================================================================== */
 
 .field-instrument {
@@ -745,27 +1142,47 @@ input[type="range"] {
 .instrument-picker {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
 }
 
 .inst {
   position: relative;
   height: 26px;
-  padding: 0 9px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel-2);
+  padding: 0 10px 0 20px;
+  border: 1px solid var(--line-control);
+  border-radius: 4px;
+  background: var(--bark);
   color: var(--text);
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
+}
+
+/* Patch-jack socket; it lights when the instrument is plugged in. */
+.inst::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 0 2px, #8a6a3a 2.5px, var(--line-faint) 4px);
 }
 
 .inst[aria-pressed="true"] {
   border-color: var(--melody);
-  background: var(--melody-soft);
+  background: #134a51;
+  box-shadow: 0 0 8px rgba(169, 201, 138, 0.22), 0 1px 0 rgba(42, 90, 96, 0.9) inset;
+}
+
+.inst[aria-pressed="true"]::before {
+  background: radial-gradient(circle at 40% 40%, #fff0c0, #ffb347 55%, #b8661a);
+  box-shadow: 0 0 6px 1px rgba(255, 170, 60, 0.7);
 }
 
 .inst[data-order]:not([data-order=""])::after {
@@ -773,26 +1190,27 @@ input[type="range"] {
   position: absolute;
   top: -6px;
   right: -5px;
-  min-width: 14px;
-  height: 14px;
+  min-width: 15px;
+  height: 15px;
   padding: 0 3px;
-  border-radius: 999px;
-  background: var(--melody);
-  color: #13101f;
-  font-size: 0.62rem;
-  font-weight: 700;
-  line-height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff4cc, #d9ad55 50%, #8a6224);
+  color: #2b1a07;
+  font-size: 0.6rem;
+  font-weight: 800;
+  line-height: 15px;
   text-align: center;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 
 .inst:focus-visible {
-  outline: 2px solid var(--melody);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 @media (hover: hover) {
   .inst:hover {
-    border-color: #3b4360;
+    border-color: var(--brass);
   }
 }
 
@@ -802,14 +1220,14 @@ input[type="range"] {
   font-size: 0.78rem;
 }
 
-/* Song summary
+/* Song summary: brass tags
    ========================================================================== */
 
 .rolled {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 10px;
+  gap: 5px;
+  margin-top: 12px;
   min-height: 24px;
 }
 
@@ -823,16 +1241,20 @@ input[type="range"] {
   display: inline-flex;
   align-items: baseline;
   gap: 6px;
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--panel-2);
-  font-size: 0.78rem;
+  padding: 2px 9px;
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
+  background: var(--glass);
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8) inset;
 }
 
 .chip.is-random {
-  border-color: rgba(157, 140, 255, 0.45);
-  background: var(--melody-soft);
+  border-color: rgba(111, 184, 162, 0.5);
+  background: var(--water-2);
+  color: var(--lichen);
 }
 
 /* Editing tools
@@ -843,11 +1265,12 @@ input[type="range"] {
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 8px;
-  margin-top: 10px;
-  padding: 8px;
-  border: 1px solid var(--line);
+  margin-top: 12px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-control);
   border-radius: var(--radius);
-  background: #13161e;
+  background: var(--ripstop), var(--soil);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.6) inset;
 }
 
 .edit-tools[hidden] {
@@ -856,32 +1279,34 @@ input[type="range"] {
 
 .segmented-sm {
   height: 26px;
-  border-radius: 6px;
+  border-radius: 2px;
 }
 
 .segmented-sm span {
   padding: 0 9px;
-  font-size: 0.78rem;
+  font-size: 0.7rem;
 }
 
 .segmented-sm input:checked + span {
-  background: var(--melody);
-  color: #13101f;
+  background: var(--brass-face);
+  color: #2b1a07;
 }
 
 .snap-field {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  color: var(--muted);
-  font-size: 0.78rem;
+  color: var(--bone-muted);
+  font-family: var(--font);
+  font-size: 11px;
+  font-weight: 500;
 }
 
 .snap-field select {
   height: 26px;
   width: auto;
-  padding: 0 6px;
-  font-size: 0.78rem;
+  padding: 0 22px 0 6px;
+  font-size: 0.76rem;
 }
 
 .edit-label {
@@ -905,17 +1330,20 @@ input[type="range"] {
   cursor: not-allowed;
 }
 
-/* Piano roll
+/* Piano roll: a sheet of player-piano parchment behind a brass bezel
    ========================================================================== */
 
 .roll-wrap {
-  margin-top: 6px;
+  margin-top: 8px;
   max-height: 440px;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
-  border: 1px solid var(--line);
+  border: 6px solid transparent;
   border-radius: var(--radius);
-  background: #0d0f15;
+  background:
+    linear-gradient(var(--water), var(--water)) padding-box,
+    var(--brass-face) border-box;
+  box-shadow: 0 0 0 1px #2a1a06, 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 
 .piano-roll {
@@ -925,13 +1353,23 @@ input[type="range"] {
   height: 280px;
 }
 
-/* Sequencer
+/* Sequencer: rows of lamp pads
    ========================================================================== */
 
 .feel-info {
   margin: 14px 0 0;
-  color: var(--muted);
-  font-size: 0.88rem;
+  padding: 6px 10px;
+  border: 1px solid var(--line-control);
+  border-radius: 4px;
+  background: var(--glass);
+  color: var(--lamp);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85) inset;
+}
+
+.feel-info:empty {
+  display: none;
 }
 
 .seq-wrap {
@@ -953,45 +1391,52 @@ input[type="range"] {
   gap: 8px;
 }
 
+/* Drum names are little brass nameplates. */
 .seq-name {
   height: 30px;
   padding: 0 10px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--panel-2);
-  color: var(--text);
+  border: 1px solid #3a2608;
+  border-radius: 4px;
+  background: var(--brass-face);
+  color: #2b1a07;
   font: inherit;
-  font-size: 0.82rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
   font-weight: 600;
   text-align: left;
+  text-shadow: 0 1px 0 rgba(255, 245, 210, 0.6);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  box-shadow: 0 1px 0 rgba(255, 250, 225, 0.6) inset, 0 2px 0 #000a0b;
 }
 
 .seq-name:hover {
   border-color: var(--drums);
+  filter: brightness(1.08);
 }
 
 .seq-mute {
   width: 34px;
   height: 30px;
   padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: transparent;
+  border: 1px solid var(--line-control);
+  border-radius: 4px;
+  background: var(--bark);
   color: var(--muted);
   font: inherit;
-  font-size: 0.75rem;
-  font-weight: 700;
+  font-size: 0.72rem;
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
 }
 
 .seq-mute[aria-pressed="true"] {
-  background: var(--danger);
-  border-color: transparent;
-  color: #1f0a0d;
+  background: radial-gradient(circle at 50% 40%, #ff9a7a, var(--danger) 50%, #7a1a0c);
+  border-color: #3a0c06;
+  color: #1f0603;
+  box-shadow: 0 0 10px rgba(226, 85, 63, 0.6);
 }
 
 .seq-row.is-muted .seq-steps {
@@ -1003,31 +1448,37 @@ input[type="range"] {
   gap: 4px;
 }
 
+/* Each beat sits on its own riveted strip of brass-edged iron. */
 .seq-group {
   display: flex;
   gap: 3px;
   padding: 3px;
-  border-radius: 7px;
-  background: #1a1e29;
+  border: 1px solid var(--line-faint);
+  border-radius: 2px;
+  background: var(--soil);
+  box-shadow: 0 1px 0 rgba(168, 123, 110, 0.2) inset;
 }
 
 .seq-group:nth-child(even) {
-  background: #222737;
+  background: #021e22;
 }
 
+/* A step is an unlit lamp in a brass ring. */
 .step {
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid #343b52;
-  border-radius: 5px;
-  background: #11141c;
+  border: 2px solid #7a5822;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, var(--water-2), #1f0e0e 70%);
+  box-shadow: 0 1px 0 rgba(168, 123, 110, 0.3), var(--shadow-well);
   cursor: pointer;
   transition: background 0.06s, box-shadow 0.06s;
 }
 
 .triplet .step {
   width: 38px;
+  border-radius: 15px;
 }
 
 .step:hover {
@@ -1035,34 +1486,39 @@ input[type="range"] {
 }
 
 .step:focus-visible {
-  outline: 2px solid var(--text);
-  outline-offset: 1px;
+  outline: 1.5px solid var(--resin);
+  outline-offset: 2px;
 }
 
 .step[data-v="1"] {
-  background: #b5832f;
-  border-color: #b5832f;
+  background: radial-gradient(circle at 40% 35%, #cfe3b6, #7fa65e 60%, #2f4a22);
+  border-color: #a87a2f;
+  box-shadow: 0 0 5px rgba(169, 201, 138, 0.35);
 }
 
 .step[data-v="2"] {
-  background: var(--drums);
-  border-color: #ffd28d;
+  background: radial-gradient(circle at 40% 35%, #ffe3b0, var(--resin) 50%, #8a5a18 85%);
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 10px 1px rgba(230, 165, 74, 0.6);
 }
 
 .step.is-playing {
-  box-shadow: 0 0 0 2px var(--text);
+  border-color: var(--brass-hi);
+  box-shadow: 0 0 0 2px rgba(239, 230, 216, 0.45), var(--shadow-well);
 }
 
 .step.is-playing[data-v="1"],
 .step.is-playing[data-v="2"] {
-  background: #fff1d6;
+  background: radial-gradient(circle at 40% 35%, #ffffff, var(--bone) 55%, var(--lichen));
+  box-shadow: 0 0 14px 3px rgba(239, 230, 216, 0.6);
 }
 
 .seq-ruler .seq-steps .step-num {
   width: 30px;
   height: 14px;
-  color: var(--muted);
-  font-size: 0.68rem;
+  color: var(--bone-muted);
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
@@ -1073,8 +1529,240 @@ input[type="range"] {
 
 .seq-ruler .seq-group {
   background: transparent;
+  border-color: transparent;
+  box-shadow: none;
   padding-top: 0;
   padding-bottom: 0;
+}
+
+/* Deploy nature
+   ========================================================================== */
+
+.nature-bar {
+  --tier: var(--bone-muted);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 18px;
+  padding: 12px 16px;
+  border: 2px solid var(--brass-lo);
+  border-radius: var(--radius);
+  background:
+    var(--rivet) top 5px left 5px / 12px 12px no-repeat,
+    var(--rivet) top 5px right 5px / 12px 12px no-repeat,
+    var(--rivet) bottom 5px left 5px / 12px 12px no-repeat,
+    var(--rivet) bottom 5px right 5px / 12px 12px no-repeat,
+    var(--ripstop),
+    var(--chassis);
+  box-shadow: 0 0 0 1px #000a0b, 0 6px 16px rgba(0, 0, 0, 0.45);
+}
+
+.nature-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* A glowing lamp-button: brass bezel, lit glass face, slow breathing glow. */
+.glow-btn {
+  --glow: 169, 201, 138;
+  position: relative;
+  height: 46px;
+  padding: 0 22px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background:
+    radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.55), rgba(var(--glow), 0.95) 45%, rgba(var(--glow), 0.55) 100%) padding-box,
+    var(--brass-face) border-box;
+  color: #0f1d0a;
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 0 14px 2px rgba(var(--glow), 0.55), 0 0 36px 6px rgba(var(--glow), 0.25), 0 3px 0 #000a0b;
+  animation: glow-breathe 2.6s ease-in-out infinite;
+  transition: transform 0.06s, filter 0.15s;
+}
+
+.glow-evolve {
+  --glow: 230, 165, 74;
+  color: #2a1704;
+}
+
+.glow-label {
+  position: relative;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+@media (hover: hover) {
+  .glow-btn:hover:not(:disabled) {
+    filter: brightness(1.12);
+  }
+}
+
+.glow-btn:active:not(:disabled) {
+  transform: translateY(2px);
+}
+
+.glow-btn:focus-visible {
+  outline: 1.5px solid var(--resin);
+  outline-offset: 3px;
+}
+
+.glow-btn:disabled {
+  cursor: not-allowed;
+  animation: none;
+  filter: saturate(0.2) brightness(0.6);
+  box-shadow: 0 3px 0 #000a0b;
+}
+
+.is-igniting .glow-deploy:disabled {
+  filter: none;
+  animation: glow-ignite 0.18s linear infinite;
+}
+
+@keyframes glow-breathe {
+  50% {
+    box-shadow: 0 0 22px 5px rgba(var(--glow), 0.75), 0 0 56px 12px rgba(var(--glow), 0.35), 0 3px 0 #000a0b;
+  }
+}
+
+@keyframes glow-ignite {
+  50% {
+    box-shadow: 0 0 30px 10px rgba(var(--glow), 0.95), 0 0 80px 24px rgba(var(--glow), 0.5), 0 3px 0 #000a0b;
+  }
+}
+
+.specimen {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: 0;
+  padding: 6px 12px;
+  border: 1px solid var(--line-control);
+  border-radius: 2px;
+  background: var(--water);
+  box-shadow: var(--shadow-well);
+  color: var(--bone-muted);
+  font-size: 0.86rem;
+}
+
+.specimen strong {
+  color: var(--tier);
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.specimen span {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+}
+
+.specimen[data-tier="common"],
+.jar-lamp[data-tier="common"] {
+  --tier: var(--bone);
+}
+
+.specimen[data-tier="uncommon"],
+.jar-lamp[data-tier="uncommon"] {
+  --tier: var(--lichen);
+}
+
+.specimen[data-tier="rare"],
+.jar-lamp[data-tier="rare"] {
+  --tier: var(--resin);
+}
+
+.specimen[data-tier="legendary"],
+.jar-lamp[data-tier="legendary"] {
+  --tier: #ffd76a;
+}
+
+.specimen[data-tier="legendary"] strong {
+  text-shadow: 0 0 10px rgba(255, 215, 106, 0.6);
+}
+
+.jar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bone-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.jar-lamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.jar-lamp i {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid #7a5822;
+  border-radius: 50%;
+  background: var(--tier);
+  box-shadow: 0 0 6px var(--tier);
+}
+
+.jar-lamp b {
+  color: var(--bone);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Ignition: the gear races, lamps ripple, and a legendary pull flashes gold. */
+.is-igniting .brand-mark {
+  animation-duration: 0.35s;
+}
+
+.step.is-wave,
+.inst.is-wave {
+  border-color: var(--bone);
+  box-shadow: 0 0 14px 3px rgba(169, 201, 138, 0.8);
+}
+
+.inst.is-wave {
+  background: var(--bark);
+}
+
+.is-legendary .nature-bar {
+  animation: legendary-flash 0.8s ease-in-out 4;
+}
+
+@keyframes legendary-flash {
+  50% {
+    border-color: #ffd76a;
+    box-shadow: 0 0 0 1px #000a0b, 0 0 40px 10px rgba(255, 215, 106, 0.55);
+  }
+}
+
+@media (max-width: 640px) {
+  .nature-buttons,
+  .glow-btn {
+    flex: 1 1 auto;
+  }
+
+  .glow-btn {
+    padding: 0 14px;
+    font-size: 0.82rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glow-btn,
+  .is-igniting .glow-deploy:disabled,
+  .is-legendary .nature-bar {
+    animation: none;
+  }
 }
 
 /* Small screens
@@ -1088,11 +1776,15 @@ input[type="range"] {
 
   .app-header {
     position: static;
-    padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 12px calc(16px + env(safe-area-inset-left));
+    padding: calc(12px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));
   }
 
   .tagline {
     display: none;
+  }
+
+  .view-tab {
+    font-size: 0.8rem;
   }
 
   /* The transport becomes a bottom bar within thumb reach. */
@@ -1104,10 +1796,15 @@ input[type="range"] {
     z-index: 10;
     flex-wrap: nowrap;
     padding: 10px calc(16px + env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
-    border-top: 1px solid var(--line);
-    background: rgba(12, 14, 19, 0.96);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
+    border-top: 3px solid var(--brass-lo);
+    background:
+      repeating-linear-gradient(115deg, rgba(0, 0, 0, 0.08) 0 2px, transparent 2px 5px),
+      linear-gradient(180deg, var(--leather-2), var(--leather));
+    box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.55);
+  }
+
+  .transport .vu {
+    display: none;
   }
 
   .transport .slider-field {
@@ -1134,7 +1831,7 @@ input[type="range"] {
   }
 
   .panel {
-    padding: 16px;
+    padding: 18px 16px;
   }
 
   .app-footer {
@@ -1278,17 +1975,27 @@ input[type="range"] {
     width: auto;
     min-width: 0;
     height: 40px;
+    border-radius: var(--radius);
   }
 }
 
 /* Touch screens: no sticky hover outlines, no double-tap zoom. */
 @media (hover: none) {
   .step:hover {
-    border-color: #343b52;
+    border-color: #7a5822;
+  }
+
+  .step[data-v="1"]:hover {
+    border-color: #a87a2f;
+  }
+
+  .step[data-v="2"]:hover {
+    border-color: var(--brass-hi);
   }
 
   .seq-name:hover {
-    border-color: var(--line);
+    border-color: #3a2608;
+    filter: none;
   }
 }
 
