@@ -3002,18 +3002,18 @@
     const L = rollLayout();
     const y = (p) => CHORD_LANE + (L.maxP - p) * L.rowH;
 
-    g.fillStyle = '#e8dab4';
+    g.fillStyle = '#00272c';
     g.fillRect(0, 0, roll.w, roll.h);
     for (let p = L.minP; p <= L.maxP; p++) {
       if (BLACK.has(mod(p, 12))) {
-        g.fillStyle = '#dccb9c';
+        g.fillStyle = '#002025';
         g.fillRect(0, y(p), roll.w, L.rowH);
       }
       if (mod(p, 12) === 0) {
-        g.fillStyle = '#c9b383';
+        g.fillStyle = '#0d3d43';
         g.fillRect(0, y(p) + L.rowH - 1, roll.w, 1);
-        g.fillStyle = '#7a5a2e';
-        g.font = 'italic 10px Georgia, serif';
+        g.fillStyle = '#bcae9b';
+        g.font = '9px "Martian Mono", ui-monospace, monospace';
         g.fillText(`C${Math.floor(p / 12) - 1}`, 4, y(p) + L.rowH - 2);
       }
     }
@@ -3023,7 +3023,7 @@
     for (let b = 0; b < m.bars; b++) {
       starts.forEach((s, i) => {
         const x = Math.round((b * m.barTicks + s) * L.xPerTick) + 0.5;
-        g.strokeStyle = i === 0 ? '#8a6a3a' : '#cdb98a';
+        g.strokeStyle = i === 0 ? '#3f6a6e' : '#0d3a40';
         g.beginPath();
         g.moveTo(x, i === 0 ? 0 : CHORD_LANE);
         g.lineTo(x, roll.h);
@@ -3032,16 +3032,16 @@
     }
 
     // Chord lane
-    g.fillStyle = '#3a2718';
+    g.fillStyle = '#4a2a27';
     g.fillRect(0, 0, roll.w, CHORD_LANE);
     g.fillStyle = '#a87a2f';
     g.fillRect(0, CHORD_LANE - 2, roll.w, 2);
-    g.font = '600 11px Georgia, serif';
+    g.font = '600 11px "Bricolage Grotesque", sans-serif';
     m.chords.forEach((c) => {
       const x = chordTick(m, c) * L.xPerTick;
       const w = chordLen(m, c) * L.xPerTick;
       if (w > 28) {
-        g.fillStyle = '#f0c76a';
+        g.fillStyle = '#efe6d8';
         g.fillText(c.name, x + 5, 15, w - 8);
       }
     });
@@ -3066,7 +3066,7 @@
         else g.rect(x, top, w, h);
         g.fill();
         if (editing && active) {
-          g.strokeStyle = 'rgba(30, 16, 4, 0.8)';
+          g.strokeStyle = 'rgba(239, 230, 216, 0.85)';
           g.lineWidth = 1;
           g.stroke();
         }
@@ -3080,10 +3080,10 @@
     if (!g) return;
     g.clearRect(0, 0, roll.w, roll.h);
     if (!melody) {
-      g.fillStyle = '#e8dab4';
+      g.fillStyle = '#00272c';
       g.fillRect(0, 0, roll.w, roll.h);
-      g.fillStyle = '#8a6a3a';
-      g.font = 'italic 15px Georgia, serif';
+      g.fillStyle = '#bcae9b';
+      g.font = '14px "Bricolage Grotesque", sans-serif';
       g.textAlign = 'center';
       g.fillText('Your melody will appear here', roll.w / 2, roll.h / 2);
       g.textAlign = 'left';
@@ -3096,9 +3096,9 @@
     g.restore();
     if (fraction !== null) {
       const x = fraction * roll.w;
-      g.fillStyle = 'rgba(120, 70, 20, 0.08)';
+      g.fillStyle = 'rgba(169, 201, 138, 0.06)';
       g.fillRect(0, CHORD_LANE, x, roll.h - CHORD_LANE);
-      g.fillStyle = '#a3261b';
+      g.fillStyle = '#a9c98a';
       g.fillRect(Math.round(x), 0, 2, roll.h);
       followPlayhead(x);
     }
@@ -3612,8 +3612,9 @@
     }
   }
 
-  // Inks that read on the parchment piano roll.
-  const PART_COLORS = ['150, 38, 30', '28, 110, 96', '34, 66, 140', '196, 98, 30', '112, 46, 112', '96, 110, 28', '150, 108, 20', '40, 104, 140', '170, 52, 80'];
+  // Colours that read on the cold-water piano roll: lichen first, then resin,
+  // bone and the warm metals.
+  const PART_COLORS = ['169, 201, 138', '230, 165, 74', '239, 230, 216', '240, 161, 112', '143, 192, 168', '212, 169, 79', '255, 122, 82', '200, 220, 150', '188, 174, 155'];
   const partColor = (i) => PART_COLORS[i % PART_COLORS.length];
 
   // The legend doubles as the part picker for editing and variations.
@@ -4533,6 +4534,14 @@
 
     roll.canvas = $('m-roll');
     roll.ctx = roll.canvas.getContext('2d');
+    // The roll is drawn on a canvas, which does not redraw itself when the
+    // web fonts arrive.
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(() => {
+        roll.cache = null;
+        if (!mp.playing) drawRoll(null);
+      });
+    }
     initRollEditing();
     initViews();
     ['touchstart', 'wheel', 'pointerdown'].forEach((type) => {
