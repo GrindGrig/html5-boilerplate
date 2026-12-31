@@ -3002,15 +3002,15 @@
     const L = rollLayout();
     const y = (p) => CHORD_LANE + (L.maxP - p) * L.rowH;
 
-    g.fillStyle = '#00272c';
+    g.fillStyle = '#351d1d';
     g.fillRect(0, 0, roll.w, roll.h);
     for (let p = L.minP; p <= L.maxP; p++) {
       if (BLACK.has(mod(p, 12))) {
-        g.fillStyle = '#002025';
+        g.fillStyle = '#2c1717';
         g.fillRect(0, y(p), roll.w, L.rowH);
       }
       if (mod(p, 12) === 0) {
-        g.fillStyle = '#0d3d43';
+        g.fillStyle = '#4a2a27';
         g.fillRect(0, y(p) + L.rowH - 1, roll.w, 1);
         g.fillStyle = '#bcae9b';
         g.font = '9px "Martian Mono", ui-monospace, monospace';
@@ -3023,7 +3023,7 @@
     for (let b = 0; b < m.bars; b++) {
       starts.forEach((s, i) => {
         const x = Math.round((b * m.barTicks + s) * L.xPerTick) + 0.5;
-        g.strokeStyle = i === 0 ? '#3f6a6e' : '#0d3a40';
+        g.strokeStyle = i === 0 ? '#7a4a44' : '#43251f';
         g.beginPath();
         g.moveTo(x, i === 0 ? 0 : CHORD_LANE);
         g.lineTo(x, roll.h);
@@ -3032,7 +3032,7 @@
     }
 
     // Chord lane
-    g.fillStyle = '#4a2a27';
+    g.fillStyle = '#0d3a40';
     g.fillRect(0, 0, roll.w, CHORD_LANE);
     g.fillStyle = '#a87a2f';
     g.fillRect(0, CHORD_LANE - 2, roll.w, 2);
@@ -3080,7 +3080,7 @@
     if (!g) return;
     g.clearRect(0, 0, roll.w, roll.h);
     if (!melody) {
-      g.fillStyle = '#00272c';
+      g.fillStyle = '#351d1d';
       g.fillRect(0, 0, roll.w, roll.h);
       g.fillStyle = '#bcae9b';
       g.font = '14px "Bricolage Grotesque", sans-serif';

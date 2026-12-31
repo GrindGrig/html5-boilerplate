@@ -8,6 +8,6 @@
   }],
   "start_url": "/?utm_source=homescreen",
   "display": "standalone",
-  "background_color": "#351d1d",
-  "theme_color": "#351d1d"
+  "background_color": "#00272c",
+  "theme_color": "#00272c"
 }

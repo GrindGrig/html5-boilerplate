@@ -8,13 +8,14 @@
 
 :root {
   color-scheme: dark;
-  /* Cicada Works grounds, deep to raised */
-  --soil: #140d0b;
-  --chassis: #351d1d;
-  --bark: #4a2a27;
-  --water: #00272c;
-  --water-2: #003238;
-  --line-faint: #55352f;
+  /* Cicada Works grounds, with the ratio flipped: cold teal is the
+     chassis and warm bark red is the well that holds the signal. */
+  --soil: #04181b;
+  --chassis: #00272c;
+  --bark: #0d3a40;
+  --water: #351d1d;
+  --water-2: #4a2a27;
+  --line-faint: #1d4a4f;
   --line-control: #a87b6e;
   --bone: #efe6d8;
   --bone-muted: #bcae9b;
@@ -22,8 +23,8 @@
   --resin: #e6a54a;
   --on-resin: #1d1210;
   --ember: #ff7a52;
-  --shadow-well: inset 0 1px 3px #0a0605;
-  --shadow-raised: inset 0 1px 0 #6a4540, 0 1px 2px #0a0605;
+  --shadow-well: inset 0 1px 3px #0a0303;
+  --shadow-raised: inset 0 1px 0 #2a5a60, 0 1px 2px #000a0b;
 
   /* Older names, kept so the rest of the sheet reads the same */
   --bg: var(--soil);
@@ -330,7 +331,7 @@ body.is-playing .vu-lamp {
   padding: 18px 22px;
   min-width: 0;
   box-shadow:
-    0 0 0 1px #0a0605,
+    0 0 0 1px #000a0b,
     0 1px 0 rgba(246, 220, 149, 0.35) inset,
     0 0 30px rgba(0, 0, 0, 0.45) inset,
     0 10px 24px rgba(0, 0, 0, 0.5);
@@ -353,7 +354,7 @@ body.is-playing .vu-lamp {
   border: 2px solid var(--brass-lo);
   border-radius: var(--radius);
   background: var(--ripstop), var(--soil);
-  box-shadow: 0 0 0 1px #0a0605, 0 4px 14px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.6) inset;
+  box-shadow: 0 0 0 1px #000a0b, 0 4px 14px rgba(0, 0, 0, 0.5), 0 2px 6px rgba(0, 0, 0, 0.6) inset;
 }
 
 .view-tab {
@@ -373,7 +374,7 @@ body.is-playing .vu-lamp {
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
-  box-shadow: 0 1px 0 rgba(106, 69, 64, 0.9) inset, 0 2px 0 #0a0605;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
 }
 
 .view-tab[aria-selected="true"] {
@@ -397,7 +398,7 @@ body.is-playing .vu-lamp {
 
 @media (hover: hover) {
   .view-tab[aria-selected="false"]:hover {
-    background: #5a3430;
+    background: #134a51;
     color: var(--text);
   }
 }
@@ -789,8 +790,8 @@ input[type="range"]:disabled {
   cursor: pointer;
   white-space: nowrap;
   box-shadow:
-    0 1px 0 rgba(106, 69, 64, 0.9) inset,
-    0 2px 0 #0a0605,
+    0 1px 0 rgba(42, 90, 96, 0.9) inset,
+    0 2px 0 #000a0b,
     0 3px 6px rgba(0, 0, 0, 0.5);
   transition: transform 0.05s, box-shadow 0.05s;
 }
@@ -804,12 +805,12 @@ input[type="range"]:disabled {
 
 .btn:hover:not(:disabled) {
   border-color: var(--brass);
-  background: #5a3430;
+  background: #134a51;
 }
 
 .btn:active:not(:disabled) {
   transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(106, 69, 64, 0.9) inset, 0 0 0 #0a0605, 0 1px 2px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 0 0 #000a0b, 0 1px 2px rgba(0, 0, 0, 0.5);
 }
 
 .btn:focus-visible {
@@ -962,8 +963,8 @@ input[type="range"]:disabled {
   border: 1px solid var(--line-control);
   border-radius: 2px;
   overflow: hidden;
-  background: #0a0605;
-  box-shadow: 0 2px 0 #0a0605, 0 3px 6px rgba(0, 0, 0, 0.45);
+  background: #000a0b;
+  box-shadow: 0 2px 0 #000a0b, 0 3px 6px rgba(0, 0, 0, 0.45);
 }
 
 .segmented label {
@@ -989,11 +990,11 @@ input[type="range"]:disabled {
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
-  box-shadow: 0 1px 0 rgba(106, 69, 64, 0.9) inset;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset;
 }
 
 .segmented label + label span {
-  border-left: 1px solid #0a0605;
+  border-left: 1px solid #000a0b;
 }
 
 @media (hover: hover) {
@@ -1157,7 +1158,7 @@ input[type="range"]:disabled {
   cursor: pointer;
   white-space: nowrap;
   touch-action: manipulation;
-  box-shadow: 0 1px 0 rgba(106, 69, 64, 0.9) inset, 0 2px 0 #0a0605;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
 }
 
 /* Patch-jack socket; it lights when the instrument is plugged in. */
@@ -1175,8 +1176,8 @@ input[type="range"]:disabled {
 
 .inst[aria-pressed="true"] {
   border-color: var(--melody);
-  background: #5a3430;
-  box-shadow: 0 0 8px rgba(169, 201, 138, 0.22), 0 1px 0 rgba(106, 69, 64, 0.9) inset;
+  background: #134a51;
+  box-shadow: 0 0 8px rgba(169, 201, 138, 0.22), 0 1px 0 rgba(42, 90, 96, 0.9) inset;
 }
 
 .inst[aria-pressed="true"]::before {
@@ -1408,7 +1409,7 @@ input[type="range"]:disabled {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  box-shadow: 0 1px 0 rgba(255, 250, 225, 0.6) inset, 0 2px 0 #0a0605;
+  box-shadow: 0 1px 0 rgba(255, 250, 225, 0.6) inset, 0 2px 0 #000a0b;
 }
 
 .seq-name:hover {
@@ -1428,7 +1429,7 @@ input[type="range"]:disabled {
   font-size: 0.72rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 1px 0 rgba(106, 69, 64, 0.9) inset, 0 2px 0 #0a0605;
+  box-shadow: 0 1px 0 rgba(42, 90, 96, 0.9) inset, 0 2px 0 #000a0b;
 }
 
 .seq-mute[aria-pressed="true"] {
@@ -1459,7 +1460,7 @@ input[type="range"]:disabled {
 }
 
 .seq-group:nth-child(even) {
-  background: #1d1210;
+  background: #021e22;
 }
 
 /* A step is an unlit lamp in a brass ring. */
@@ -1469,7 +1470,7 @@ input[type="range"]:disabled {
   padding: 0;
   border: 2px solid #7a5822;
   border-radius: 50%;
-  background: radial-gradient(circle at 40% 35%, var(--water-2), #001518 70%);
+  background: radial-gradient(circle at 40% 35%, var(--water-2), #1f0e0e 70%);
   box-shadow: 0 1px 0 rgba(168, 123, 110, 0.3), var(--shadow-well);
   cursor: pointer;
   transition: background 0.06s, box-shadow 0.06s;
